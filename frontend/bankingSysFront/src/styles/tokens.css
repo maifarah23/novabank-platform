@@ -1,0 +1,38 @@
+:root {
+  /* Brand */
+  --color-navy: #0b1d45;
+  --color-navy-soft: #eef2f9;
+  --color-orange: #f97316;
+  --color-orange-hover: #ea580c;
+  --color-orange-soft: #fed7aa;
+
+  /* Text */
+  --color-text: #0f1f4b;
+  --color-text-muted: #6b7280;
+  --color-text-light: #9ca3af;
+
+  /* Surfaces */
+  --color-bg: #f4f5f8;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+
+  /* Status */
+  --color-success: #16a34a;
+  --color-success-bg: #ecfdf3;
+  --color-success-border: #bbf7d0;
+  --color-error: #dc2626;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-info: #1d4ed8;
+  --color-info-bg: #eff6ff;
+  --color-info-border: #bfdbfe;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}

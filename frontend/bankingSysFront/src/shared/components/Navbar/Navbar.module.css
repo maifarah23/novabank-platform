@@ -1,0 +1,38 @@
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 18px 40px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.link {
+  text-decoration: none;
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: #173b67;
+}
+
+.activeLink {
+  text-decoration: none;
+  color: #173b67;
+  font-size: 16px;
+  font-weight: 700;
+
+  border-bottom: 2px solid #173b67;
+  padding-bottom: 6px;
+}

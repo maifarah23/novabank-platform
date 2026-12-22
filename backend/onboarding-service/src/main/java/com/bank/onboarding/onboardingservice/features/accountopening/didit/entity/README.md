@@ -1,0 +1,3 @@
+# didit/entity
+
+`KycVerification` entity.

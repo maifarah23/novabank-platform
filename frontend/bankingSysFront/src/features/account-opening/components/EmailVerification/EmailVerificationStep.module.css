@@ -1,0 +1,97 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+/* Envelope with the orange check badge */
+.iconWrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #eef2f9;
+}
+
+.mailIcon {
+  width: 44px;
+  height: 44px;
+  color: #0f1f4b;
+}
+
+.badge {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #f97316;
+}
+
+.badgeIcon {
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  stroke-width: 3;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f1f4b;
+}
+
+.description {
+  margin: 0;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.description strong {
+  color: #0f1f4b;
+}
+
+.feedback {
+  min-height: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.resendButton {
+  border: none;
+  background: none;
+  font-size: 0.875rem;
+  color: #1d4ed8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.resendButton:disabled {
+  color: #6b7280;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+/* Small grey info line: "4 attempts left", "3 new codes left" */
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
+
+/* Expired / locked message */
+.warning {
+  color: #b42318;
+  font-weight: 500;
+}

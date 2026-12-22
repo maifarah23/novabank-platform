@@ -1,0 +1,3 @@
+# emailverification/repository
+
+`EmailOtpRepository`.

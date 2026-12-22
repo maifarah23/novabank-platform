@@ -1,0 +1,16 @@
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+*.local
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,87 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  width: 100%;
+  padding: 12px 16px;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.text strong {
+  font-weight: 600;
+}
+
+/* Blue with a spinning icon – "Verifying your identity…" */
+.loading {
+  background: var(--color-info-bg);
+  border-color: var(--color-info-border);
+  color: var(--color-text);
+}
+
+.loading .icon {
+  color: var(--color-info);
+  animation: spin 0.9s linear infinite;
+}
+
+.loading strong {
+  color: var(--color-info);
+}
+
+/* Green – "Your identity has been verified." */
+.success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+/* Yellow – "Needs a manual review" */
+.warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+/* Red – "We couldn't verify your identity" */
+.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: var(--color-error);
+}
+
+/* Filled round icons like the design (white mark inside a colored circle) */
+.success .icon,
+.warning .icon,
+.error .icon {
+  color: #fff;
+}
+
+.success .icon {
+  fill: var(--color-success);
+}
+
+.warning .icon {
+  fill: #f59e0b;
+}
+
+.error .icon {
+  fill: var(--color-error);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

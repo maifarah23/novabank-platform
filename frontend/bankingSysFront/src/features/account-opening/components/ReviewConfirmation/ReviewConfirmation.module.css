@@ -1,0 +1,159 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  padding: 24px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.title {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* 2 columns with a thin line between them */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 22px;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.item:nth-child(odd) {
+  padding-right: 24px;
+  border-right: 1px solid var(--color-border);
+}
+
+.item:nth-child(even) {
+  padding-left: 24px;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 8px;
+  color: var(--color-text);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.noteIcon {
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  fill: #f59e0b;
+}
+
+.value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Didit section ---------- */
+.diditSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.sectionIcon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-orange);
+}
+
+.placeholder {
+  padding: 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Privacy checkbox ---------- */
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.consent input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-orange);
+  cursor: pointer;
+}
+
+.consent a {
+  color: var(--color-orange);
+  font-weight: 600;
+}
+
+/* Phones: 1 column, no divider line */
+@media (max-width: 700px) {
+  .card {
+    padding: 18px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    row-gap: 18px;
+  }
+
+  .item:nth-child(odd),
+  .item:nth-child(even) {
+    padding: 0;
+    border: none;
+  }
+}

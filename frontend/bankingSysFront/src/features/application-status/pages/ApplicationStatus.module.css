@@ -1,0 +1,191 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+/* Slim brand bar (no customer navbar on this public page) */
+.topBar {
+  background: var(--color-navy);
+}
+
+.topBarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.brandLink {
+  text-decoration: none;
+  color: #fff;
+}
+
+.topLink {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.topLink:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.container {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(15, 31, 75, 0.06);
+}
+
+.cardTitle {
+  margin: 0 0 24px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+/* "What happens next" box, coloured by stage */
+.nextSteps {
+  display: flex;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+
+.nextSteps h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.nextSteps p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.nextIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+.pending {
+  background: var(--color-info-bg);
+  border-color: var(--color-info-border);
+}
+
+.pending .nextIcon {
+  color: var(--color-info);
+}
+
+.approved {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.approved .nextIcon {
+  color: var(--color-success);
+}
+
+.rejected {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.rejected .nextIcon {
+  color: var(--color-error);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.refreshError {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-error);
+}
+
+/* Loading skeleton (way A) */
+.loadingCard {
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.skeletonTitle,
+.skeletonLine {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f4 25%, #f7f8fa 50%, #eef0f4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.skeletonTitle {
+  width: 45%;
+  height: 26px;
+  margin-bottom: 16px;
+}
+
+.skeletonLine {
+  width: 80%;
+  height: 14px;
+  margin-bottom: 10px;
+}
+
+.loadingText {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 24px 16px 40px;
+  }
+
+  .card {
+    padding: 22px 18px;
+  }
+
+  .actions > * {
+    width: 100%;
+  }
+}

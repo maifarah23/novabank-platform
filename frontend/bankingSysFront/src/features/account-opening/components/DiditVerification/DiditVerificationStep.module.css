@@ -1,0 +1,117 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 32px 24px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+/* Shield with the 4 orange corners around it */
+.iconFrame {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+
+  --c: var(--color-orange);
+  --len: 16px;
+  --w: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--len) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--len),
+    linear-gradient(var(--c), var(--c)) top right / var(--len) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--len),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--len) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--len),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--len) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--len);
+  background-repeat: no-repeat;
+}
+
+.shieldIcon {
+  width: 40px;
+  height: 40px;
+  color: #fff; /* the check mark */
+  fill: var(--color-navy); /* the shield */
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* The list is centered as a block, but its lines are left-aligned */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+  list-style: none;
+  text-align: left;
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.checkDot {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-orange);
+  color: #fff;
+}
+
+.checkDot svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.banner {
+  max-width: 460px;
+}
+
+.action {
+  margin-top: 12px;
+}
+
+/* Phones: full-width button, less padding */
+@media (max-width: 600px) {
+  .card {
+    padding: 24px 16px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+
+  .action {
+    width: 100%;
+  }
+
+  .action button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,3 @@
+# emailverification/entity
+
+`EmailOtp` entity.

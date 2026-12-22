@@ -1,0 +1,49 @@
+.fieldset {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+  color: #111827;
+  text-align: left;
+}
+
+.inputs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.input {
+  width: 48px;
+  height: 52px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  color: #0f1f4b;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+@media (max-width: 480px) {
+  .inputs {
+    gap: 0.5rem;
+  }
+
+  .input {
+    width: 40px;
+    height: 46px;
+  }
+}

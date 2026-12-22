@@ -1,0 +1,20 @@
+# Java / Maven
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets — never commit these
+**/secrets/
+*.pem
+*.key
+application-local.properties
+*.env
+
+# OS
+.DS_Store
+Thumbs.db

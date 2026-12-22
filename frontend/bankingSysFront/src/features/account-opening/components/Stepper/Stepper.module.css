@@ -1,0 +1,122 @@
+.wrapper {
+  width: 100%;
+}
+
+.stepper {
+  display: flex;
+  list-style: none;
+  width: 100%;
+}
+
+/* Each step takes equal space; circle and label are centered */
+.step {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Line that connects this step to the previous one */
+.step:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 15px; /* half of circle height minus half line */
+  left: calc(-50% + 22px);
+  right: calc(50% + 22px);
+  height: 2px;
+  background: var(--color-border);
+}
+
+.circle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.checkIcon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--color-text-light);
+  white-space: nowrap;
+}
+
+/* ---------- Done ---------- */
+.done .circle {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: #fff;
+}
+
+.done .label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.done::before {
+  background: var(--color-navy) !important;
+}
+
+/* ---------- Current ---------- */
+.current .circle {
+  background: var(--color-orange);
+  border-color: var(--color-orange);
+  color: #fff;
+  box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.18);
+}
+
+.current .label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.current::before {
+  background: var(--color-orange) !important;
+}
+
+/* ---------- Mobile caption ---------- */
+.mobileCaption {
+  display: none;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.mobileCaption strong {
+  color: var(--color-text);
+}
+
+/* Small screens: hide labels, show "Step X of 4" instead */
+@media (max-width: 600px) {
+  .label {
+    display: none;
+  }
+
+  .mobileCaption {
+    display: block;
+  }
+
+  .step:not(:first-child)::before {
+    left: calc(-50% + 20px);
+    right: calc(50% + 20px);
+  }
+}

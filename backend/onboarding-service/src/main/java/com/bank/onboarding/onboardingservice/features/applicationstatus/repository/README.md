@@ -1,0 +1,3 @@
+# applicationstatus/repository
+
+`ApplicationStatusHistoryRepository`.
