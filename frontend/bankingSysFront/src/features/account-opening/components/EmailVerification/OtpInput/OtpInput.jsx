@@ -1,6 +1,6 @@
 import styles from "./OtpInput.module.css";
 import { useRef } from "react";
-function OtpInput({ length = 6, value, onChange }) {
+function OtpInput({ length = 6, value, onChange, centered = false }) {
   const inputRefs = useRef([]);
   const handleChange = (event, index) => {
     const digit = event.target.value.slice(-1);
@@ -26,7 +26,9 @@ function OtpInput({ length = 6, value, onChange }) {
     inputRefs.current[previousIndex]?.focus();
   };
   return (
-    <fieldset className={styles.fieldset}>
+    <fieldset
+      className={`${styles.fieldset} ${centered ? styles.centered : ""}`}
+    >
       <legend className={styles.legend}>Verification code</legend>
 
       <div className={styles.inputs}>

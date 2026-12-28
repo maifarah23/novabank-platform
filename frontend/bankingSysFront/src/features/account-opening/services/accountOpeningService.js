@@ -109,3 +109,24 @@ export async function submitApplication(journeyKey, accessToken, termsAccepted) 
   );
   return data;
 }
+
+export async function requestResumeCode(nationalId) {
+  const { data } = await apiClient.post(
+    `${APPLICATIONS}/resume/request`,
+    { nationalId: nationalId.trim() },
+  );
+  return data;
+}
+
+export async function verifyResumeCode(nationalId, code) {
+  const { data } = await apiClient.post(
+    `${APPLICATIONS}/resume/verify`,
+    {
+      nationalId: nationalId.trim(),
+      code: code.trim(),
+    },
+  );
+  return data;
+}
+
+

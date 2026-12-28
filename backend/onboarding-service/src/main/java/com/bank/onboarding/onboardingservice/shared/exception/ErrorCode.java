@@ -66,6 +66,14 @@ public enum ErrorCode {
             "We couldn't find an application with these details"),
     TOO_MANY_TRACKING_ATTEMPTS(60026, HttpStatus.TOO_MANY_REQUESTS,
             "Too many attempts. Please try again in 15 minutes"),
+    RESUME_REQUEST_RATE_LIMITED(60027, HttpStatus.TOO_MANY_REQUESTS,
+            "Too many resume requests. Please try again in 15 minutes"),
+    RESUME_OTP_INVALID(60028, HttpStatus.UNPROCESSABLE_CONTENT,
+            "The resume code is invalid or expired"),
+    RESUME_VERIFICATION_RATE_LIMITED(60029, HttpStatus.TOO_MANY_REQUESTS,
+            "Too many resume verification attempts. Please try again in 15 minutes"),
+    APPLICATION_RATE_LIMITED(60030, HttpStatus.TOO_MANY_REQUESTS,
+            "Too many attempts. Please try again in 15 minutes"),
     EMAIL_SEND_FAILED(50301, HttpStatus.SERVICE_UNAVAILABLE,
             "We could not send the verification email. Please try again later");
 

@@ -33,6 +33,8 @@ A wrong `journeyKey` **or** a wrong token always gives the same error (**404 / 6
 | 8 | `POST` | `/api/v1/onboarding/applications/{journeyKey}/submit` | ✅ | 4: Submit application |
 | 9 | `GET` | `/api/v1/onboarding/applications/{journeyKey}/tracking` | ✅ | Status page right after submit |
 | 10 | `POST` | `/api/v1/onboarding/applications/track` | – | Status page: number + email |
+| 11 | `POST` | `/api/v1/onboarding/applications/resume/request` | – | Request a code to continue an application |
+| 12 | `POST` | `/api/v1/onboarding/applications/resume/verify` | – | Verify the resume code and issue a new token |
 
 ---
 
@@ -73,12 +75,12 @@ Creates the application and emails a 6-digit code.
 }
 ```
 
-**Errors:** 400 / 40001 (field errors) · 422 / 60001 (under 21) · 409 / 60002 (open application for this ID) · 503 / 50301 (email could not be sent)
+**Errors:** 400 / 40001 (field errors) · 422 / 60001 (under 21) · 409 / 60002 (open application for this ID) · 429 / 60030 (more than 10 requests from the same IP in 15 minutes) · 503 / 50301 (email could not be sent)
 
 ### 2. Edit personal info
 `PUT /api/v1/onboarding/applications/{journeyKey}/personal-info` · token · **200**
 
-Same body as **Create**. If the email changes, email verification starts again and a new code is sent.
+Same body as **Create**. If the email changes, email verification starts again and a new code is sent. The 60-second cooldown and the resend limit still apply; if either one refuses, nothing is saved.
 
 **Response**
 ```json
@@ -91,7 +93,7 @@ Same body as **Create**. If the email changes, email verification starts again a
 }
 ```
 
-**Errors:** 400 / 40001 · 404 / 60003 · 409 / 60004 (locked after identity verification) · 409 / 60002 · 503 / 50301
+**Errors:** 400 / 40001 · 404 / 60003 · 409 / 60004 (locked after identity verification) · 409 / 60002 · 429 / 60013 (wait 1 minute) · 429 / 60018 (resend limit reached) · 429 / 60030 (more than 10 requests from the same IP in 15 minutes) · 503 / 50301
 
 ### 3. Read application
 `GET /api/v1/onboarding/applications/{journeyKey}` · token · **200** · `Cache-Control: no-store`
@@ -295,6 +297,56 @@ Used from the email link and the landing page "Track application" button.
 
 ---
 
+## Continue an application
+
+### Request a resume code
+`POST /api/v1/onboarding/applications/resume/request` · no token · **202 Accepted** · `Cache-Control: no-store`
+
+**Body**
+```json
+{ "nationalId": "29805140100000" }
+```
+
+The response is the same whether an eligible application exists, the request is cooling down, or the resend limit has been reached. This avoids revealing whether a National ID has an application. If eligible, the code is queued for delivery to the email already on file.
+
+**Response**
+```json
+{
+  "message": "If an eligible application exists, a verification code will be sent to the email address on file."
+}
+```
+
+**Errors:** 400 / 40001 (invalid National ID) · 429 / 60027 (more than 5 requests from the same IP in 15 minutes)
+
+The IP limit is held in memory and therefore applies to one service instance; a multi-instance deployment needs a shared API-gateway or distributed limit.
+
+### Verify a resume code
+`POST /api/v1/onboarding/applications/resume/verify` · no token · **200** · `Cache-Control: no-store`
+
+**Body**
+```json
+{
+  "nationalId": "29805140100000",
+  "code": "123456"
+}
+```
+
+**Response**
+```json
+{
+  "journeyKey": "c6420b50-c7f9-4e5f-976a-0b6c8478e9a6",
+  "accessToken": "<keep it in memory only>",
+  "status": "EmailVerified",
+  "currentStep": 3
+}
+```
+
+A successful verification issues a new access token and replaces its stored hash, invalidating the previous token. The code is one-use. `VERIFIED` applications can continue to the review/submit step; `MANUAL_REVIEW` and submitted or closed applications are not eligible.
+
+**Errors:** 400 / 40001 (invalid National ID or code format) · 422 / 60028 (unknown application, wrong/expired code, or exhausted attempts; same response) · 429 / 60029 (more than 5 verification requests from the same IP in 15 minutes). The application also allows at most 5 code attempts.
+
+---
+
 ## Error format
 
 Every error has the same body:
@@ -347,6 +399,10 @@ For **40001**, `fieldErrors` lists each bad field:
 | 60024 | 409 | APPLICATION_NOT_SUBMITTED | This application has not been submitted yet |
 | 60025 | 404 | TRACKING_NOT_FOUND | We couldn't find an application with these details |
 | 60026 | 429 | TOO_MANY_TRACKING_ATTEMPTS | Too many attempts. Please try again in 15 minutes |
+| 60027 | 429 | RESUME_REQUEST_RATE_LIMITED | Too many resume requests. Please try again in 15 minutes |
+| 60028 | 422 | RESUME_OTP_INVALID | The resume code is invalid or expired |
+| 60029 | 429 | RESUME_VERIFICATION_RATE_LIMITED | Too many resume verification attempts. Please try again in 15 minutes |
+| 60030 | 429 | APPLICATION_RATE_LIMITED | Too many attempts. Please try again in 15 minutes |
 
 ## Application status flow
 

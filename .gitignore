@@ -1,0 +1,29 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+**/secrets/
+application-local.*
+
+# Database backups
+*.bak
+*.bacpac
+
+# Build output and dependencies
+target/
+node_modules/
+dist/
+*.log
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

@@ -97,6 +97,92 @@
   color: #b42318;
   font-size: 14px;
 }
+.linkButton {
+  border: 0;
+  padding: 7px 0;
+  background: transparent;
+  color: #1677d2;
+  font: inherit;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.resumeMode {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.resumeMode .stepContent {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+}
+
+.resumeCard {
+  width: 100%;
+  max-width: 620px;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid #e1e7ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(16 36 71 / 8%);
+}
+
+.resumeCard h2 {
+  margin: 0;
+  text-align: center;
+}
+
+.resumeCard .resumeDescription {
+  max-width: 420px;
+  margin: 10px auto 0;
+  padding: 0;
+  color: #667085;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.resumeForm {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  margin: 24px auto 0;
+}
+
+.resumeCard .resumeMessage,
+.resumeCard .resumeError {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.resumeCard .resumeMessage {
+  border: 1px solid #cfe2f5;
+  background: #f1f7fd;
+  color: #164778;
+}
+
+.resumeCard .resumeError {
+  border: 1px solid #f5c2c0;
+  background: #fdecec;
+  color: #b42318;
+}
+
+.resumeSubmit {
+  width: 100%;
+  min-height: 48px;
+}
+
+.resumeBackButton {
+  display: block;
+  margin: 18px auto 0;
+}
 
 /* Tablet */
 @media (max-width: 900px) {

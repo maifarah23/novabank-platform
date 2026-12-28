@@ -4,6 +4,12 @@
   border: none;
 }
 
+.centered {
+  width: 100%;
+  max-width: 100%;
+  margin: 0.5rem auto 0;
+}
+
 .legend {
   margin-bottom: 0.5rem;
   padding: 0;
@@ -15,6 +21,11 @@
 .inputs {
   display: flex;
   gap: 0.75rem;
+}
+
+.centered .inputs {
+  justify-content: space-between;
+  width: 100%;
 }
 
 .input {
@@ -45,5 +56,14 @@
   .input {
     width: 40px;
     height: 46px;
+  }
+
+  .centered .inputs {
+    width: 100%;
+  }
+
+  .centered .input {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }

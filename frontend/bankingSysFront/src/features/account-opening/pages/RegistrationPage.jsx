@@ -9,9 +9,11 @@ import Button from "../components/Button/Button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import ReviewConfirmation from "../components/ReviewConfirmation/ReviewConfirmation";
 import EmailVerificationStep from "../components/EmailVerification/EmailVerificationStep";
+import OtpInput from "../components/EmailVerification/OtpInput/OtpInput";
 import DiditVerificationStep from "../components/DiditVerification/DiditVerificationStep";
 import { DIDIT_STATUS } from "../constants/diditStatus";
 import { TOTAL_STEPS } from "../constants/steps";
+import Input from "../components/Input/Input";
 
 import {
   createApplication,
@@ -22,6 +24,8 @@ import {
   startIdentityVerification,
   getIdentityVerificationStatus,
   submitApplication,
+  requestResumeCode,
+  verifyResumeCode,
 } from "../services/accountOpeningService";
 
 // Fields the form shows (backend uses the same names)
@@ -58,6 +62,14 @@ function toFormFieldErrors(error) {
 function RegistrationPage() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
+  const [showResumeForm, setShowResumeForm] = useState(false);
+  const [resumeNationalId, setResumeNationalId] = useState("");
+  const [resumeCode, setResumeCode] = useState("");
+  const [isResumeCodeRequested, setIsResumeCodeRequested] = useState(false);
+  const [isVerifyingResumeCode, setIsVerifyingResumeCode] = useState(false);
+  const [isRequestingResumeCode, setIsRequestingResumeCode] = useState(false);
+  const [resumeRequestMessage, setResumeRequestMessage] = useState("");
+  const [resumeRequestError, setResumeRequestError] = useState("");
 
   // Store registration data between steps
   const [formData, setFormData] = useState({
@@ -140,6 +152,90 @@ function RegistrationPage() {
     );
   };
 
+  const handleRequestResumeCode = async (event) => {
+    event.preventDefault();
+    setIsRequestingResumeCode(true);
+    setResumeRequestMessage("");
+    setResumeRequestError("");
+
+    try {
+      const result = await requestResumeCode(resumeNationalId);
+      setResumeRequestMessage(result.message);
+      setIsResumeCodeRequested(true);
+    } catch (error) {
+      setResumeRequestError(
+        error.message || "Could not request a verification code.",
+      );
+    } finally {
+      setIsRequestingResumeCode(false);
+    }
+  };
+
+  const handleVerifyResumeCode = async (event) => {
+    event.preventDefault();
+    setIsVerifyingResumeCode(true);
+    setResumeRequestError("");
+    setDiditErrorMessage("");
+
+    try {
+      const result = await verifyResumeCode(resumeNationalId, resumeCode);
+      const app = {
+        journeyKey: result.journeyKey,
+        accessToken: result.accessToken,
+      };
+
+      setApplication(app);
+      const data = await syncFromBackend(app);
+
+      setCurrentStep(data?.currentStep ?? result.currentStep ?? 1);
+      setOtpCode("");
+      setIsConfirmed(false);
+      setDiditSessionId(null);
+
+      if (result.status === "Verified") {
+        setDiditStatus(DIDIT_STATUS.VERIFIED);
+      } else if (result.status === "VerificationFailed") {
+        setDiditStatus(DIDIT_STATUS.FAILED);
+      } else if (result.status === "VerificationPending") {
+        try {
+          const verification = await getIdentityVerificationStatus(
+            app.journeyKey,
+            app.accessToken,
+          );
+
+          if (verification.finished) {
+            const approved = verification.providerStatus === "Approved";
+            setDiditStatus(
+              approved ? DIDIT_STATUS.VERIFIED : DIDIT_STATUS.FAILED,
+            );
+            if (approved) setCurrentStep(TOTAL_STEPS);
+          } else if (verification.providerStatus === "In Review") {
+            setDiditStatus(DIDIT_STATUS.MANUAL_REVIEW);
+          } else if (verification.sessionId) {
+            setDiditStatus(DIDIT_STATUS.VERIFYING);
+            setDiditSessionId(verification.sessionId);
+          } else {
+            throw new Error("Didit did not return the existing session ID.");
+          }
+        } catch (error) {
+          setDiditStatus(DIDIT_STATUS.FAILED);
+          setDiditErrorMessage(
+            error.message || "Could not check the existing Didit session.",
+          );
+        }
+      } else {
+        setDiditStatus(DIDIT_STATUS.IDLE);
+      }
+
+      setShowResumeForm(false);
+      setIsResumeCodeRequested(false);
+      setResumeCode("");
+    } catch (error) {
+      setResumeRequestError(error.message || "Could not verify the code.");
+    } finally {
+      setIsVerifyingResumeCode(false);
+    }
+  };
   // Step 1 "Next" (runs only after the form passes validation)
   const handlePersonalInfoSubmit = async (data) => {
     setIsSubmitting(true);
@@ -405,19 +501,113 @@ function RegistrationPage() {
     <div className={styles.registrationPage}>
       <Sidebar />
 
-      <main className={styles.mainContent}>
+      <main
+        className={`${styles.mainContent} ${
+          showResumeForm ? styles.resumeMode : ""
+        }`}
+      >
         <header className={styles.header}>
           <h1>Open a NOVA BANK account</h1>
           <p>
             Already a customer?
             <a href="#"> Log in</a>
           </p>
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => {
+              setShowResumeForm(true);
+              setErrorMessage("");
+              setResumeRequestMessage("");
+              setResumeRequestError("");
+              setResumeCode("");
+              setIsResumeCodeRequested(false);
+            }}
+          >
+            Continue your application
+          </button>
         </header>
 
-        <Stepper currentStep={currentStep} />
+        {!showResumeForm && <Stepper currentStep={currentStep} />}
 
         <div className={styles.stepContent}>
-          {currentStep === 1 ? (
+          {showResumeForm ? (
+            <section className={styles.resumeCard}>
+              <h2>Continue your application</h2>
+              <p className={styles.resumeDescription}>
+                Enter your National ID to request a verification code.
+              </p>
+
+              <form
+                className={styles.resumeForm}
+                onSubmit={
+                  isResumeCodeRequested
+                    ? handleVerifyResumeCode
+                    : handleRequestResumeCode
+                }
+              >
+                <Input
+                  id="resume-national-id"
+                  label="National ID"
+                  value={resumeNationalId}
+                  onChange={(event) => setResumeNationalId(event.target.value)}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  disabled={isResumeCodeRequested}
+                  required
+                />
+
+                {isResumeCodeRequested && (
+                  <OtpInput
+                    length={6}
+                    value={resumeCode}
+                    onChange={setResumeCode}
+                    centered
+                  />
+                )}
+
+                {resumeRequestMessage && (
+                  <p className={styles.resumeMessage} role="status">
+                    {resumeRequestMessage}
+                  </p>
+                )}
+                {resumeRequestError && (
+                  <p className={styles.resumeError} role="alert">
+                    {resumeRequestError}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  className={styles.resumeSubmit}
+                  isLoading={
+                    isRequestingResumeCode || isVerifyingResumeCode
+                  }
+                  disabled={
+                    isResumeCodeRequested
+                      ? !/^\d{6}$/.test(resumeCode)
+                      : !resumeNationalId.trim()
+                  }
+                >
+                  {isResumeCodeRequested
+                    ? "Verify and continue"
+                    : "Request verification code"}
+                </Button>
+              </form>
+
+              <button
+                type="button"
+                className={`${styles.linkButton} ${styles.resumeBackButton}`}
+                onClick={() => {
+                  setShowResumeForm(false);
+                  setIsResumeCodeRequested(false);
+                  setResumeCode("");
+                }}
+              >
+                Back to new application
+              </button>
+            </section>
+          ) : currentStep === 1 ? (
             <>
               <h2>Personal Information</h2>
               <PersonalInfoForm
@@ -468,55 +658,57 @@ function RegistrationPage() {
           </p>
         )}
 
-        <div className={styles.navigation}>
-          {currentStep > 1 && (
-            <Button
-              type="button"
-              onClick={handlePrevious}
-              variant="secondary"
-              icon={ArrowLeft}
-              iconPosition="left"
-              disabled={diditStatus === DIDIT_STATUS.VERIFIED}
-            >
-              Previous
-            </Button>
-          )}
-          {currentStep === 1 ? (
-            <Button
-              type="submit"
-              form="personal-info-form"
-              variant="primary"
-              icon={ArrowRight}
-              iconPosition="right"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Submitting..." : "Next"}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={
-                currentStep === 2
-                  ? handleVerifyEmail
+        {!showResumeForm && (
+          <div className={styles.navigation}>
+            {currentStep > 1 && (
+              <Button
+                type="button"
+                onClick={handlePrevious}
+                variant="secondary"
+                icon={ArrowLeft}
+                iconPosition="left"
+                disabled={diditStatus === DIDIT_STATUS.VERIFIED}
+              >
+                Previous
+              </Button>
+            )}
+            {currentStep === 1 ? (
+              <Button
+                type="submit"
+                form="personal-info-form"
+                variant="primary"
+                icon={ArrowRight}
+                iconPosition="right"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Submitting..." : "Next"}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={
+                  currentStep === 2
+                    ? handleVerifyEmail
+                    : currentStep === TOTAL_STEPS
+                      ? handleSubmitApplication
+                      : handleNext
+                }
+                disabled={!canGoNext || isSubmitting}
+                variant="primary"
+                icon={ArrowRight}
+                iconPosition="right"
+              >
+                {currentStep === 2 && isSubmitting
+                  ? "Verifying..."
                   : currentStep === TOTAL_STEPS
-                    ? handleSubmitApplication
-                    : handleNext
-              }
-              disabled={!canGoNext || isSubmitting}
-              variant="primary"
-              icon={ArrowRight}
-              iconPosition="right"
-            >
-              {currentStep === 2 && isSubmitting
-                ? "Verifying..."
-                : currentStep === TOTAL_STEPS
-                  ? isSubmitting
-                    ? "Submitting..."
-                    : "Submit"
-                  : "Next"}
-            </Button>
-          )}
-        </div>
+                    ? isSubmitting
+                      ? "Submitting..."
+                      : "Submit"
+                    : "Next"}
+              </Button>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

@@ -81,6 +81,22 @@ public class OnboardingApplication {
     @Column(name = "OTPResendCount", nullable = false)
     private Short otpResendCount;
 
+    // ---------- Resume application OTP ----------
+    @Column(name = "ResumeOTPHash", length = 32)
+    private byte[] resumeOtpHash;
+
+    @Column(name = "ResumeOTPExpiresAt")
+    private LocalDateTime resumeOtpExpiresAt;
+
+    @Column(name = "ResumeOTPAttempts", nullable = false)
+    private Short resumeOtpAttempts;
+
+    @Column(name = "ResumeOTPSentAt")
+    private LocalDateTime resumeOtpSentAt;
+
+    @Column(name = "ResumeOTPResendCount", nullable = false)
+    private Short resumeOtpResendCount;
+
     // ---------- Status and progress ----------
     @Column(name = "Status", nullable = false, length = 30)
     @Setter(AccessLevel.NONE)   // change it only through changeStatus(...)
@@ -184,13 +200,13 @@ public class OnboardingApplication {
         return Collections.unmodifiableList(statusHistory);
     }
 
-    // Email changed → the old OTP and the old verification are no longer valid
+    // Email changed → the old OTP and the old verification are no longer valid.
+    // otpSentAt and otpResendCount are kept on purpose: changing the email must not
+    // skip the resend cooldown or the resend limit (stops email bombing).
     public void resetEmailVerification() {
         this.otpHash = null;
         this.otpExpiresAt = null;
         this.otpAttempts = 0;
-        this.otpSentAt = null;
-        this.otpResendCount = 0;
         this.emailVerifiedAt = null;
     }
 
@@ -266,6 +282,56 @@ public class OnboardingApplication {
         return this.otpResendCount >= maxResends;
     }
 
+    // ---------- Resume application OTP ----------
+
+    public void issueResumeOtp(byte[] newOtpHash, LocalDateTime now, Duration validFor) {
+        if (this.resumeOtpSentAt != null) {
+            this.resumeOtpResendCount = (short) (this.resumeOtpResendCount + 1);
+        }
+
+        this.resumeOtpHash = newOtpHash;
+        this.resumeOtpExpiresAt = now.plus(validFor);
+        this.resumeOtpAttempts = 0;
+        this.resumeOtpSentAt = now;
+    }
+
+    public void recordFailedResumeOtpAttempt() {
+        this.resumeOtpAttempts = (short) (this.resumeOtpAttempts + 1);
+    }
+
+    public void clearResumeOtp() {
+        this.resumeOtpHash = null;
+        this.resumeOtpExpiresAt = null;
+        this.resumeOtpAttempts = 0;
+    }
+
+    public boolean hasActiveResumeOtp() {
+        return this.resumeOtpHash != null && this.resumeOtpExpiresAt != null;
+    }
+
+    public boolean isResumeOtpExpired(LocalDateTime now) {
+        return this.resumeOtpExpiresAt == null || now.isAfter(this.resumeOtpExpiresAt);
+    }
+
+    public boolean hasReachedMaxResumeOtpAttempts(int maxAttempts) {
+        return this.resumeOtpAttempts >= maxAttempts;
+    }
+
+    public boolean hasReachedMaxResumeOtpResends(int maxResends) {
+        return this.resumeOtpResendCount >= maxResends;
+    }
+
+    public LocalDateTime nextResumeOtpAllowedAt(Duration cooldown) {
+        return this.resumeOtpSentAt == null
+                ? null
+                : this.resumeOtpSentAt.plus(cooldown);
+    }
+
+    public boolean isResumeOtpResendCooldownOver(LocalDateTime now, Duration cooldown) {
+        LocalDateTime allowedAt = nextResumeOtpAllowedAt(cooldown);
+        return allowedAt == null || !now.isBefore(allowedAt);
+    }
+
     // =====================================================================
     // JPA lifecycle: fill defaults because Hibernate does not use DB defaults
     // =====================================================================
@@ -277,10 +343,14 @@ public class OnboardingApplication {
         if (marketingConsent == null) marketingConsent = false;
         if (otpAttempts == null)      otpAttempts = 0;
         if (otpResendCount == null)   otpResendCount = 0;
+        if (resumeOtpAttempts == null) resumeOtpAttempts = 0;
+        if (resumeOtpResendCount == null) resumeOtpResendCount = 0;
     }
 
     @PreUpdate
     void onUpdate() {
         updatedDate = LocalDateTime.now();
     }
+
+
 }

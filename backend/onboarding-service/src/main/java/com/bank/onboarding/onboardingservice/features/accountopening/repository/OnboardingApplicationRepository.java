@@ -37,4 +37,10 @@ public interface OnboardingApplicationRepository extends JpaRepository<Onboardin
 
     // Tracking by application number (number + email lookup)
     Optional<OnboardingApplication> findByApplicationRef(String applicationRef);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<OnboardingApplication> findFirstByIdNumberAndStatusIn(
+            String idNumber,
+            Collection<ApplicationStatus> statuses
+    );
 }
